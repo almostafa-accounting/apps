@@ -168,17 +168,18 @@ tbody tr:last-child td{border-bottom:0}
   </div>
   <div class="card">
     <h2><span class="dot"></span>النسخة الاحتياطية</h2>
-    <div class="muted" style="margin-bottom:10px">الصور والأصناف محفوظة على الجهاز ده بس. نزّل ملف كل فترة، وحطه على أي جهاز تاني بالاستيراد.</div>
+    <div class="muted" style="margin-bottom:10px">الصور والأصناف محفوظة على الجهاز ده بس. نزّل ملف كل فترة، وحطه على أي جهاز تاني بالاستيراد. النسخة الكاملة بتحتوي الصور فحجمها بيكبر مع كل صنف؛ لو الملف كبير خد «نسخة بدون صور» للكميات بس.</div>
     <div class="row">
-      <button class="btn" onclick="exportJSON()">تنزيل نسخة احتياطية</button>
+      <button class="btn" onclick="exportJSON(true)">تنزيل نسخة احتياطية كاملة</button>
+      <button class="btn ghost" onclick="exportJSON(false)">نسخة بدون صور (أخف)</button>
       <button class="btn ghost" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
       <input type="file" id="importFile" accept="application/json,.json" class="hide" onchange="importJSON(this)">
     </div>
     <div class="muted" id="lastBackup" style="margin-top:8px"></div>
   </div>
-  <div class="card"><h2><span class="dot"></span>مسح البيانات</h2>
-    <div class="muted" style="margin-bottom:10px">امسح كل الأصناف والصور. خد نسخة احتياطية الأول.</div>
-    <button class="btn danger" onclick="wipe()">مسح كل البيانات</button>
+  <div class="card"><h2><span class="dot"></span>ابدأ فاضي</h2>
+    <div class="muted" style="margin-bottom:10px">مفيش أصناف وهمية جوه البرنامج: اللي بتشوفه هو اللي إنت دخّلته. الزرار ده بيمسح كل الأصناف والصور ويرجّع البرنامج زي أول مرة.</div>
+    <button class="btn danger" onclick="wipe()">امسح البيانات التجريبية وابدأ فاضي</button>
   </div>
 </section>
 </main>
@@ -349,11 +350,11 @@ function pickPhoto(inp){
  reader.onload=()=>{
   const img=new Image();
   img.onload=()=>{
-   const max=1000; let w=img.width, h=img.height;
+   const max=900; let w=img.width, h=img.height;
    if(w>h && w>max){ h=Math.round(h*max/w); w=max; } else if(h>=w && h>max){ w=Math.round(w*max/h); h=max; }
    const c=document.createElement('canvas'); c.width=w; c.height=h;
    c.getContext('2d').drawImage(img,0,0,w,h);
-   pendingPhoto=c.toDataURL('image/jpeg',0.72);
+   pendingPhoto=c.toDataURL('image/jpeg',0.65);
    const pv=document.getElementById('photoPreview'); pv.src=pendingPhoto; pv.classList.remove('hide');
    document.getElementById('photoHint').classList.add('hide');
   };
@@ -405,16 +406,16 @@ function download(name,text,mime){
  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
 }
-async function exportJSON(){
+async function exportJSON(includePhotos){
  await refresh();
- const photos={}; Object.keys(PHOTOS).forEach(k=>photos[k]=PHOTOS[k]);
+ const photos={}; if(includePhotos!==false) Object.keys(PHOTOS).forEach(k=>photos[k]=PHOTOS[k]);
  const pack={app:'stock',version:1,exportedAt:new Date().toISOString(),settings:{company:SET.company},items:ITEMS,photos:photos};
  const text=JSON.stringify(pack);
  const mb=Math.round(text.length/1048576*10)/10;
- if(mb>25 && !confirm('حجم النسخة حوالي '+mb+' ميجا بسبب الصور. تحب تكمّل؟')) return;
+ if(mb>12 && !confirm('حجم النسخة حوالي '+mb+' ميجا بسبب الصور. تقدر تخد «نسخة بدون صور» لو مش محتاجها. تحب تكمّل بالصور؟')) return;
  SET.lastBackup=new Date().toISOString().slice(0,16).replace('T',' ');
  saveSettingsStore(); renderSet();
- download('نسخة-جرد-'+todayISO()+'.json',text,'application/json');
+ download('نسخة-جرد-'+(includePhotos===false?'بدون-صور-':'')+todayISO()+'.json',text,'application/json');
 }
 function importJSON(inp){
  const f=inp.files&&inp.files[0]; if(!f) return;
@@ -457,6 +458,12 @@ async function wipe(){
 })().catch(e=>{
  document.querySelector('main').innerHTML='<div class="card"><h2>المتصفح مش مسموح له يخزّن</h2><div class="muted">افتح الصفحة من كروم أو سفاري عادي (مش من جوّا واتساب) عشان الصور والبيانات تتخزن.</div></div>';
 });
+</script>
+
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('/apps/sw.js',{scope:'/apps/'}).catch(function(){});
+}
 </script>
 </body>
 </html>

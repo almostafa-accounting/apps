@@ -190,9 +190,9 @@ tbody tr:last-child td{border-bottom:0}
     <div class="muted" id="lastBackup" style="margin-top:8px"></div>
   </div>
   <div class="card">
-    <h2><span class="dot"></span>مسح البيانات</h2>
-    <div class="muted" style="margin-bottom:10px">امسح كل حاجة وابدأ من الأول. خد نسخة احتياطية الأول.</div>
-    <button class="btn danger" onclick="wipe()">مسح كل البيانات</button>
+    <h2><span class="dot"></span>ابدأ فاضي</h2>
+    <div class="muted" style="margin-bottom:10px">البرنامج مش بيحط أي بيانات وهمية: كل اللي بتشوفه هو اللي إنت دخّلته. الزرار ده بيمسح كل الموظفين والحضور والسلف ويرجّع البرنامج زي أول مرة.</div>
+    <button class="btn danger" onclick="wipe()">امسح البيانات التجريبية وابدأ فاضي</button>
   </div>
 </section>
 </main>
@@ -564,6 +564,12 @@ function exportPayCSV(){
  render();
  if(h && document.getElementById('v-'+h)) go(h);
 })();
+</script>
+
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('/apps/sw.js',{scope:'/apps/'}).catch(function(){});
+}
 </script>
 </body>
 </html>
